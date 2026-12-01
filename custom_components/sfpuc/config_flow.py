@@ -6,9 +6,9 @@ from typing import Any
 
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-import voluptuous as vol
 
 from .const import CONF_PASSWORD, CONF_USERNAME, DOMAIN
+from .schema import Required, Schema
 from .scraper import SFPUCScraper
 
 _LOGGER = logging.getLogger(__name__)
@@ -79,10 +79,10 @@ class ConfigFlowHandler(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
+            data_schema=Schema(
                 {
-                    vol.Required(CONF_USERNAME): str,
-                    vol.Required(CONF_PASSWORD): str,
+                    Required(CONF_USERNAME): str,
+                    Required(CONF_PASSWORD): str,
                 }
             ),
             errors=errors,
@@ -179,20 +179,20 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             data_schema=self._get_options_schema(),
         )
 
-    def _get_options_schema(self):
+    def _get_options_schema(self) -> Schema:
         """Get the options schema.
 
-        Returns a Voluptuous schema for the options form, with the current
-        username pre-filled as the default value.
+        Returns a schema for the options form, with the current username
+        pre-filled as the default value.
 
         Returns:
-            Voluptuous Schema for credential input.
+            Schema for credential input.
         """
         current_username = self.config_entry.data.get(CONF_USERNAME, "")
 
-        return vol.Schema(
+        return Schema(
             {
-                vol.Required(CONF_USERNAME, default=current_username): str,
-                vol.Required(CONF_PASSWORD): str,
+                Required(CONF_USERNAME, default=current_username): str,
+                Required(CONF_PASSWORD): str,
             }
         )

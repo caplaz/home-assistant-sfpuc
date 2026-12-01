@@ -19,7 +19,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Install dependencies
         run: |
@@ -136,18 +136,24 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.13"]
-        home-assistant-version: ["2025.11.0", "2026.2.3"]
         include:
           # pytest-homeassistant-custom-component pins an exact Home Assistant
           # release, so pin the pair to make sure each leg tests that version.
           # Home Assistant up to 2025.11 ships aiodns 3.x, which only works at
           # runtime with pycares 4.x; 2026.x ships aiodns 4.x, which needs 5.x.
+          # Home Assistant 2026.3 and later need Python 3.14, so only the
+          # newest leg (the newest release the harness supports) runs there.
           - home-assistant-version: "2025.11.0"
+            python-version: "3.13"
             phcc-version: "0.13.294"
             pycares-constraint: "pycares<5"
           - home-assistant-version: "2026.2.3"
+            python-version: "3.13"
             phcc-version: "0.13.316"
+            pycares-constraint: "pycares>=5,<6"
+          - home-assistant-version: "2026.10.4"
+            python-version: "3.14"
+            phcc-version: "0.13.375"
             pycares-constraint: "pycares>=5,<6"
 
     steps:

@@ -18,9 +18,15 @@
 
 - **Manifest**: stop declaring `requests`, which is a dependency of Home
   Assistant itself and is rejected by hassfest for custom integrations.
+- **Flow schemas**: import the schema helpers from `probatio` when Home
+  Assistant provides them (2026.10 and later) and fall back to `voluptuous`
+  on older releases, so the config and repair flows stay type-checked against
+  current Home Assistant.
 - **CI**: pin the Home Assistant, `pytest-homeassistant-custom-component` and
   `pycares` versions together per test matrix leg, so each leg really tests
   the Home Assistant version it claims.
+- **CI**: type-check on Python 3.14 and add a Home Assistant 2026.10.4 test
+  leg, the newest release the test harness supports.
 
 ## 1.1.0 (2026-11-04)
 

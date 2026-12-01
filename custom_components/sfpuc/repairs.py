@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.repairs import RepairsFlow  # type: ignore[attr-defined]
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResult
-import voluptuous as vol
 
 from .const import CONF_PASSWORD, DOMAIN
+from .schema import Required, Schema
+
+if TYPE_CHECKING:
+    # Only exists from Home Assistant 2026.10; older releases annotate repair
+    # steps with FlowResult, which this is compatible with.
+    from homeassistant.components.repairs import (  # type: ignore[attr-defined]
+        RepairsFlowResult,
+    )
 
 _LOGGER = __import__("logging").getLogger(__name__)
 
@@ -35,13 +41,13 @@ class SFWaterCredentialsRepair(RepairsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> RepairsFlowResult:
         """Handle the first step of the repair flow."""
         return await self.async_step_confirm_repair()
 
     async def async_step_confirm_repair(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> RepairsFlowResult:
         """Handle the confirm step of the repair flow."""
         # Get the config entry from self.data (set by RepairsFlowManager)
         config_entry_id = self.data.get("entry_id") if self.data else None
@@ -75,9 +81,9 @@ class SFWaterCredentialsRepair(RepairsFlow):
 
         return self.async_show_form(
             step_id="confirm_repair",
-            data_schema=vol.Schema(
+            data_schema=Schema(
                 {
-                    vol.Required(CONF_PASSWORD): str,
+                    Required(CONF_PASSWORD): str,
                 }
             ),
             description_placeholders={

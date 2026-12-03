@@ -10,6 +10,17 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_USERNAME, DOMAIN
 
 
+def sanitize_username(username: str) -> str:
+    """Sanitize username for use in Home Assistant statistic IDs."""
+    return (
+        username.lower()
+        .replace("-", "_")
+        .replace(" ", "_")
+        .replace("@", "_")
+        .replace(".", "_")
+    )
+
+
 def calculate_billing_period(coordinator) -> tuple[datetime, datetime]:
     """Calculate current SFPUC billing period dates.
 
@@ -63,10 +74,8 @@ async def async_detect_billing_day(coordinator) -> int:
 
     try:
         # Query monthly statistics to detect billing pattern
-        safe_account = (
+        safe_account = sanitize_username(
             coordinator.config_entry.data.get(CONF_USERNAME, "unknown")
-            .replace("-", "_")
-            .lower()
         )
         stat_id = f"{DOMAIN}:{safe_account}_water_consumption"
 

@@ -27,7 +27,7 @@ from .data_fetcher import (
     async_check_has_historical_data,
 )
 from .scraper import SFPUCScraper
-from .utils import async_detect_billing_day, calculate_billing_period
+from .utils import async_detect_billing_day, calculate_billing_period, sanitize_username
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -243,10 +243,8 @@ class SFWaterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
 
             # Get hourly statistics for the current billing period
-            safe_account = (
+            safe_account = sanitize_username(
                 self.config_entry.data.get(CONF_USERNAME, "unknown")
-                .replace("-", "_")
-                .lower()
             )
             stat_id = f"{DOMAIN}:{safe_account}_water_consumption"
 
@@ -352,10 +350,8 @@ class SFWaterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
 
             # Get our statistic ID
-            safe_account = (
+            safe_account = sanitize_username(
                 self.config_entry.data.get(CONF_USERNAME, "unknown")
-                .replace("-", "_")
-                .lower()
             )
             stat_id = f"{DOMAIN}:{safe_account}_water_consumption"
 

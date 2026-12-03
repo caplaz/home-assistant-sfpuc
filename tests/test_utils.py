@@ -9,7 +9,7 @@ from custom_components.sfpuc.coordinator import SFWaterCoordinator
 from custom_components.sfpuc.utils import (
     async_detect_billing_day,
     calculate_billing_period,
-    sanitize_username,
+    safe_account,
 )
 
 from .common import MockConfigEntry
@@ -35,11 +35,13 @@ class TestUtils:
             ("john..doe@gmail.com", "john_doe_gmail_com"),
             ("john@@doe@gmail.com", "john_doe_gmail_com"),
             ("john.@doe.com", "john_doe_com"),
+            ("john+tag@gmail.com", "john_tag_gmail_com"),
+            ("...john...", "john"),
         ],
     )
-    def test_sanitize_username(self, username, expected):
+    def test_safe_account(self, username, expected):
         """Test sanitizing usernames for statistic IDs."""
-        assert sanitize_username(username) == expected
+        assert safe_account(username) == expected
 
     def test_calculate_billing_period_default_billing_day(self, hass, config_entry):
         """Test calculating billing period with default billing day (25th)."""

@@ -9,7 +9,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_USERNAME, DOMAIN, MAX_CONSECUTIVE_FETCH_FAILURES
 from .statistics_handler import async_insert_statistics
-from .utils import sanitize_username
+from .utils import safe_account
 
 
 async def async_check_has_historical_data(coordinator) -> bool:
@@ -22,11 +22,11 @@ async def async_check_has_historical_data(coordinator) -> bool:
         # Check for daily statistics from 1 year ago
         one_year_ago = datetime.now() - timedelta(days=365)
 
-        safe_account = sanitize_username(
+        account_id = safe_account(
             coordinator.config_entry.data.get(CONF_USERNAME, "unknown")
         )
 
-        stat_id = f"{DOMAIN}:{safe_account}_water_consumption"
+        stat_id = f"{DOMAIN}:{account_id}_water_consumption"
 
         stats = await get_instance(coordinator.hass).async_add_executor_job(
             statistics_during_period,
@@ -333,10 +333,10 @@ async def async_backfill_missing_data(coordinator) -> None:
         # Get the latest statistic timestamp from database
         from homeassistant.components.recorder.statistics import get_last_statistics
 
-        safe_account = sanitize_username(
+        account_id = safe_account(
             coordinator.config_entry.data.get(CONF_USERNAME, "unknown")
         )
-        stat_id = f"{DOMAIN}:{safe_account}_water_consumption"
+        stat_id = f"{DOMAIN}:{account_id}_water_consumption"
 
         last_stat = await get_instance(coordinator.hass).async_add_executor_job(
             get_last_statistics, coordinator.hass, 1, stat_id, True, set()

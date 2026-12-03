@@ -8,7 +8,7 @@ import pytest
 
 from custom_components.sfpuc.const import DEFAULT_UPDATE_INTERVAL
 from custom_components.sfpuc.coordinator import SFWaterCoordinator
-from custom_components.sfpuc.utils import sanitize_username
+from custom_components.sfpuc.utils import safe_account
 
 from .common import MockConfigEntry
 
@@ -65,8 +65,8 @@ class TestSFWaterCoordinator:
         # Mock statistics_during_period and async_add_external_statistics
         from unittest.mock import AsyncMock
 
-        safe_account = sanitize_username(config_entry.data.get("username", "unknown"))
-        stat_id = f"sfpuc:{safe_account}_water_consumption"
+        account_id = safe_account(config_entry.data.get("username", "unknown"))
+        stat_id = f"sfpuc:{account_id}_water_consumption"
 
         with (
             patch(

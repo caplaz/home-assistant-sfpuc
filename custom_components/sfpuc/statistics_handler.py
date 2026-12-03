@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import VolumeConverter
 
 from .const import CONF_USERNAME, DOMAIN
+from .utils import safe_account
 
 
 async def async_insert_statistics(
@@ -133,11 +134,10 @@ async def async_insert_resolution_statistics(
         # Use SINGLE statistic ID for all resolutions
         # This consolidates hourly, daily, and monthly data into one statistic
         account_number = coordinator.config_entry.data.get(CONF_USERNAME, "default")
-        # Sanitize account number (lowercase, replace special chars)
-        safe_account = account_number.lower().replace("-", "_").replace(" ", "_")
+        account_id = safe_account(account_number)
 
         # Use a valid statistic_id for external statistics
-        stat_id = f"{DOMAIN}:{safe_account}_water_consumption"
+        stat_id = f"{DOMAIN}:{account_id}_water_consumption"
         name = "San Francisco Water Power Sewer"
         has_sum = True
 
@@ -325,14 +325,13 @@ async def async_insert_legacy_statistics(coordinator, daily_usage: float) -> Non
         # Create statistic metadata for daily water usage
         # Use unified statistic ID (same as all other resolutions)
         account_number = coordinator.config_entry.data.get(CONF_USERNAME, "default")
-        # Sanitize account number (lowercase, replace special chars)
-        safe_account = account_number.lower().replace("-", "_").replace(" ", "_")
+        account_id = safe_account(account_number)
         metadata = StatisticMetaData(
             has_sum=True,
             mean_type=StatisticMeanType.NONE,
             name="San Francisco Water Power Sewer",
             source=DOMAIN,
-            statistic_id=f"{DOMAIN}:{safe_account}_water_consumption",
+            statistic_id=f"{DOMAIN}:{account_id}_water_consumption",
             unit_class=VolumeConverter.UNIT_CLASS,
             unit_of_measurement=UnitOfVolume.GALLONS.value,
         )

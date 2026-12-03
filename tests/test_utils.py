@@ -32,6 +32,9 @@ class TestUtils:
             ("john doe@gmail.com", "john_doe_gmail_com"),
             ("12345678", "12345678"),
             ("John.Doe@Gmail.com", "john_doe_gmail_com"),
+            ("john..doe@gmail.com", "john_doe_gmail_com"),
+            ("john@@doe@gmail.com", "john_doe_gmail_com"),
+            ("john.@doe.com", "john_doe_com"),
         ],
     )
     def test_sanitize_username(self, username, expected):

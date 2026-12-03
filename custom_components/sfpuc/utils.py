@@ -2,6 +2,7 @@
 
 from collections import Counter
 from datetime import datetime, timedelta
+import re
 
 from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import statistics_during_period
@@ -12,13 +13,14 @@ from .const import CONF_USERNAME, DOMAIN
 
 def sanitize_username(username: str) -> str:
     """Sanitize username for use in Home Assistant statistic IDs."""
-    return (
+    sanitized = (
         username.lower()
         .replace("-", "_")
         .replace(" ", "_")
         .replace("@", "_")
         .replace(".", "_")
     )
+    return re.sub(r"_+", "_", sanitized)
 
 
 def calculate_billing_period(coordinator) -> tuple[datetime, datetime]:

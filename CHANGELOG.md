@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1 (2026-12-15)
+
+### Bug Fixes
+
+- **Email usernames** (issue #13, PR #18 by @poppainu): logging in with an
+  email address produced a statistic ID such as
+  `sfpuc:john.doe@example.com_water_consumption`, which the recorder rejects,
+  so no usage was stored. Usernames are now sanitized with one shared helper:
+  runs of characters other than lowercase letters and digits become a single
+  `_`, and leading/trailing `_` are stripped. IDs that were already valid are
+  unchanged, so existing history is kept.
+
 ## 1.2.0 (2026-12-01)
 
 ### New Features & Improvements

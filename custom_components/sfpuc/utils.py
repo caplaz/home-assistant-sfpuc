@@ -2,12 +2,20 @@
 
 from collections import Counter
 from datetime import datetime, timedelta
+import re
 
 from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import statistics_during_period
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_USERNAME, DOMAIN
+
+_SAFE_ACCOUNT = re.compile(r"[^a-z0-9]+")
+
+
+def safe_account(account_number: str) -> str:
+    """Sanitize account number for use in Home Assistant statistic IDs."""
+    return _SAFE_ACCOUNT.sub("_", account_number.lower()).strip("_")
 
 
 def calculate_billing_period(coordinator) -> tuple[datetime, datetime]:
@@ -63,12 +71,10 @@ async def async_detect_billing_day(coordinator) -> int:
 
     try:
         # Query monthly statistics to detect billing pattern
-        safe_account = (
+        account_id = safe_account(
             coordinator.config_entry.data.get(CONF_USERNAME, "unknown")
-            .replace("-", "_")
-            .lower()
         )
-        stat_id = f"{DOMAIN}:{safe_account}_water_consumption"
+        stat_id = f"{DOMAIN}:{account_id}_water_consumption"
 
         # Get last 3 months of billing data
         three_months_ago = datetime.now() - timedelta(days=90)
